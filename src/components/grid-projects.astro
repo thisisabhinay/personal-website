@@ -1,36 +1,15 @@
 ---
 import { pinnedPortfolio } from "../utils/portfolio"
-import { pinnedSideProjects } from "../utils/side-projects"
 import Project from "../components/project.astro"
-
-type context = "PORTFOLIO" | "SIDE_PROJECTS"
 
 interface Props {
   count: number
-  context: context
   className?: string
 }
 
-type collection = {
-  [name in context]: any
-}
-
-const { count, className = "", context = "PORTFOLIO" } = Astro.props
+const { count, className = "" } = Astro.props
 
 const portfolio = count ? pinnedPortfolio.slice(0, count) : pinnedPortfolio
-const sideProjects = count
-  ? pinnedSideProjects.slice(0, count)
-  : pinnedSideProjects
-
-const collection: collection = {
-  PORTFOLIO: portfolio,
-  SIDE_PROJECTS: sideProjects,
-}
-
-const hrefBase: collection = {
-  PORTFOLIO: "portfolio",
-  SIDE_PROJECTS: "side-projects",
-}
 ---
 
 <div
@@ -38,7 +17,7 @@ const hrefBase: collection = {
   class:list={[className]}
 >
   {
-    collection[context].map((project: any) => {
+    portfolio.map((project: any) => {
       return (
         <>
           <Project
@@ -48,7 +27,7 @@ const hrefBase: collection = {
             company={project.data.company}
             slug={project.slug}
             layout="card"
-            hrefBase={hrefBase[context]}
+            hrefBase="portfolio"
           />
           <div class="h-px w-full sm:hidden md:block md:h-full md:w-px dividerline-bg last:hidden" />
         </>
