@@ -1,0 +1,54 @@
+---
+// Hiring card. One primary action (Schedule a call) and three secondary
+// actions in the same pill shape, outlined, so every action reads as a
+// button and only one competes for attention.
+import Button from "./button.astro";
+import { links } from "../data/links";
+
+interface Props {
+	// Drop the top margin when the parent sets the spacing.
+	flush?: boolean;
+}
+
+const { flush = false } = Astro.props;
+
+// Outline variant of the site's .btn pill (no secondary style exists yet).
+// .btn lives in @layer utilities, so the overrides need `!` to win.
+const secondary =
+	"!bg-white !text-neutral-900 !border-neutral-300 hover:!border-neutral-900 dark:!bg-neutral-900 dark:!text-neutral-100 dark:!border-neutral-700 dark:hover:!border-neutral-300 dark:hover:!bg-neutral-800";
+
+const actions = [
+	{ text: "Resume", link: links.resume, icon: "resume", target: "_self" },
+	{ text: "Email", link: links.email, icon: "mail", target: "_self" },
+	{ text: "LinkedIn", link: links.linkedin, icon: "linkedin", target: "_blank" },
+];
+---
+
+<div
+  class="not-prose rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 px-6 py-6 sm:px-8 sm:py-7"
+  class:list={[!flush && "mt-5 sm:mt-6 lg:mt-10"]}
+>
+  <h2 class="text-xl font-bold text-neutral-900 dark:text-neutral-100">
+    Hiring for a senior frontend role?
+  </h2>
+  <p
+    class="mt-2 text-sm leading-6 sm:text-base sm:leading-7 text-neutral-600 dark:text-neutral-400"
+  >
+    I'm open to remote or hybrid (Bengaluru) senior frontend roles and
+    available immediately.
+  </p>
+  <div class="mt-5 flex flex-wrap items-center gap-3">
+    <Button text="Schedule a call" link={links.calendar} target="_blank" />
+    {
+      actions.map((a) => (
+        <Button
+          class={secondary}
+          text={a.text}
+          link={a.link}
+          target={a.target}
+          iconLeft={a.icon}
+        />
+      ))
+    }
+  </div>
+</div>

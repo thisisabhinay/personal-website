@@ -6,16 +6,32 @@ interface Props {
 	company: string;
 	description: string;
 	hideLogo?: boolean;
+	/** Logo is a full-bleed tile: fill the circle instead of insetting it. */
+	logoFill?: boolean;
 }
 
-const { logo, dates, role, company, description, hideLogo } = Astro.props;
+const { logo, dates, role, company, description, hideLogo, logoFill } =
+	Astro.props;
 ---
 
 <div class="relative flex flex-col justify-start pl-12">
   {
     !hideLogo ? (
-      <div class="absolute top-0 left-0 z-40 flex items-center justify-center -translate-x-1/2 bg-white border rounded-full dark:bg-neutral-950 w-14 h-14 border-neutral-300 dark:border-neutral-700">
-        <img src={logo} alt={company} class="w-8 h-8" />
+      <div class="absolute top-0 left-0 z-40 flex items-center justify-center -translate-x-1/2 bg-white border rounded-full dark:bg-neutral-950 w-14 h-14 overflow-hidden border-neutral-300 dark:border-neutral-700">
+        {logo ? (
+          <img
+            src={logo}
+            alt={company}
+            class:list={[logoFill ? "w-full h-full rounded-full object-cover" : "w-8 h-8"]}
+          />
+        ) : (
+          <span
+            class="text-lg font-bold text-neutral-700 dark:text-neutral-200"
+            aria-label={company}
+          >
+            {company.charAt(0)}
+          </span>
+        )}
       </div>
     ) : null
   }

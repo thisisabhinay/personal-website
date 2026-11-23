@@ -1,37 +1,38 @@
 [
 	{
-		"dates": "Dec 2022 · Present",
-		"role": "Sr. Software Development Engineer - SDE 3 (Vue3, Nest.js)",
+		"dates": "Feb 2025 · Aug 2026",
+		"role": "Founding Frontend Engineer (React, Next.js, TypeScript)",
+		"company": "Aurasell AI",
+		"description": "Led the frontend of the sales-engagement layer for an AI-native GTM platform from pre-launch to GA, working with the Go backend and design teams: 50+ customers at launch and 370+ PRs. Shipped an AI email composer with SSE streaming where the first words appear in 3-4s instead of a 20-40s blank wait, cut page load time 75% by decoupling data-table state from the URL, and built shared modules (a TipTap editor used on 51 surfaces, an upload manager used in 14 areas).",
+		"logo": "/assets/company/aurasell.jpeg",
+		"logoFill": true
+	},
+	{
+		"dates": "Dec 2022 · May 2024",
+		"role": "Senior Software Development Engineer, SDE 3 (Vue.js, TypeScript)",
 		"company": "HighLevel",
-		"description": "Spearheaded the transformation of a legacy monolithic frontend into an agile micro-frontend architecture, significantly improving system responsiveness and development velocity. This architectural shift directly contributed to the product's ability to scale from 15k to 75k sub-accounts within a single year.",
+		"description": "Split the Vue.js frontend into micro-frontends so teams could release independently: deployments 4x faster, with stable page loads through 5x growth in sub-accounts. Cut the initial JavaScript bundle 32% with code splitting (First Contentful Paint 33% faster) and set up frontend monitoring and alerting that cut incident MTTR 67%.",
 		"logo": "/assets/company/highlevel.png"
 	},
 	{
 		"dates": "May 2021 · Dec 2022",
-		"role": "Sr. Frontend Developer (React.js and Typescript)",
+		"role": "Founding Frontend Engineer (React, TypeScript)",
 		"company": "Attryb",
-		"description": "Led product development from ideation to launch, shipping multiple new products while mentoring a team of junior developers. Drove a culture of rapid iteration and technical excellence that helped increase the company's valuation by 10x.",
+		"description": "Designed and built a token-based design system used across product lines: visual inconsistencies down 70%, implementation errors down 35%, handoff time down 40%. Launched a GPT-3 product-page builder for Shopify merchants that cut content writing from days to minutes, and built WCAG accessibility into the component architecture.",
 		"logo": "/assets/company/attryb.png"
 	},
 	{
-		"dates": "May 2021 · Dec 2022",
-		"role": "Product Designer",
-		"company": "Attryb",
-		"description": "Designed comprehensive product features that enhanced the platform's utility and user experience. Conducted user research and iterated on UI patterns that significantly improved engagement and overall platform satisfaction.",
-		"logo": "/assets/company/attryb.png"
-	},
-	{
-		"dates": "Feb 2019 · Apr 2022",
-		"role": "Sr. UX/UI Designer",
+		"dates": "Feb 2019 · Apr 2021",
+		"role": "Senior Product Designer",
 		"company": "VDB - Virtual Diamond Boutique",
-		"description": "Built a centralized design system and introduced process automation to streamline previously time-consuming and resource-intensive design workflows. These improvements saved significant time, boosted team efficiency, and improved cross-functional collaboration.",
+		"description": "Built a 100+ component system that unified the product's visual language and cut iteration cycles 60%. Automated white-labeling of app store assets and UI color themes (design to deployment about 4x faster) and streamlined the responsive jewelry customization flow, cutting bounce rate 25%.",
 		"logo": "/assets/company/vdb.png"
 	},
 	{
 		"dates": "Jul 2017 · Feb 2019",
-		"role": "UX/UI Designer and Developer",
+		"role": "Founding Frontend Engineer",
 		"company": "Orgzit",
-		"description": "Built and maintained core frontend features while pioneering an intuitive onboarding flow that dramatically reduced the learning curve for new users. Played a key role in validating product-market fit for this bootstrapped startup, helping grow enterprise clients from 1 to 10.",
+		"description": "Rebuilt the onboarding flow to work in every browser, cutting first-month drop-off 34%. Delivered a responsive UI component library that raised mobile sessions 25% in three months, and built real-time collaboration features that helped win the first 10 enterprise clients.",
 		"logo": "/assets/company/orgzit.png"
 	}
 ]
