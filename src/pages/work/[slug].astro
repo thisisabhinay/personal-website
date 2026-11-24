@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { getCollection } from "astro:content";
+import Hiring from "../../components/hiring.astro";
 import MainLayout from "../../layouts/main.astro";
 
 interface Props {
@@ -21,7 +22,7 @@ export async function getStaticPaths() {
 
 const { portfolio } = Astro.props;
 
-const { Content } = await portfolio.render();
+const { Content, headings } = await portfolio.render();
 ---
 
 <MainLayout title={portfolio.data.title} description={portfolio.data.description} image={portfolio.data.image}>
@@ -43,6 +44,13 @@ const { Content } = await portfolio.render();
       <div
         class="flex flex-col items-start gap-7 mx-auto w-full max-w-2xl md:mb-12"
       >
+        {
+          portfolio.data.role && (
+            <p class="-mb-3 text-xs font-medium uppercase tracking-widest text-neutral-400 dark:text-neutral-500">
+              {portfolio.data.role}
+            </p>
+          )
+        }
         <h1
           class="text-3xl font-bold leading-tight tracking-tighter text-left md:text-4xl dark:text-neutral-100 lg:text-5xl md:leading-none"
         >
@@ -59,12 +67,25 @@ const { Content } = await portfolio.render();
     <article
       class="w-full max-w-2xl mx-auto mb-20 prose-sm prose px-7 sm:px-0 lg:prose-lg dark:prose-invert"
     >
-      <Content />
+      <Content headings={headings} />
+      <div class="mt-20">
+        <Hiring flush />
+      </div>
     </article>
   </main>
 </MainLayout>
 
 <style is:global>
+  /* Keep anchored headings clear of the fixed banner and header. */
+  #page-work article :is(h2, h3) {
+    scroll-margin-top: calc(var(--wip-h, 0px) + 6rem);
+  }
+
+  /* Two-column label tables are written with an empty header row; hide it. */
+  #page-work article thead:not(:has(th:not(:empty))) {
+    display: none;
+  }
+
   @media (min-width: 1024px) {
     #page-work article p:has(img) {
       margin-left: -8rem;

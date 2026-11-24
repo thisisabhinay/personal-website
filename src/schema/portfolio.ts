@@ -7,6 +7,8 @@ const portfolioSchema = z.object({
 	company: z.string().trim(),
 	draft: z.boolean().optional(),
 	pinned: z.boolean().optional(),
+	// Company · role · dates line shown under the page description.
+	role: z.string().optional(),
 	tags: z.array(z.string()),
 	image: z.string().optional(),
 	publishDate: z.string().transform((str) =>

@@ -1,0 +1,79 @@
+---
+// "Table of contents" section built from the page's own headings: one list
+// in reading order, h3s indented under their h2. The card's top row toggles
+// the list (open by default). Place it in the MDX where the section belongs:
+// <Toc headings={props.headings} />
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+	headings: MarkdownHeading[];
+}
+
+type Item = { slug: string; text: string; children: MarkdownHeading[] };
+
+const items = (Astro.props.headings ?? []).reduce<Item[]>((list, h) => {
+	if (h.depth === 2) list.push({ slug: h.slug, text: h.text, children: [] });
+	else if (h.depth === 3 && list.length) list[list.length - 1].children.push(h);
+	return list;
+}, []);
+
+const linkClass =
+	"duration-200 ease-out hover:text-neutral-900 dark:hover:text-white";
+---
+
+<h2>Table of contents</h2>
+
+<details
+  open
+  class="not-prose group rounded-xl border border-neutral-200 dark:border-neutral-800"
+>
+  <summary
+    class="flex items-center justify-between gap-2 px-5 py-3 rounded-xl cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 dark:focus-visible:ring-neutral-700"
+  >
+    <span class="hidden group-open:inline">Hide sections</span>
+    <span class="group-open:hidden">Show sections</span>
+    <svg
+      class="shrink-0 w-4 h-4 transition-transform duration-200 group-open:rotate-180"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"></path>
+    </svg>
+  </summary>
+  <nav
+    aria-label="Table of contents"
+    class="px-5 pt-4 pb-5 border-t border-neutral-200 dark:border-neutral-800"
+  >
+    <ol class="space-y-2 text-sm">
+      {
+        items.map((item) => (
+          <li>
+            <a
+              href={`#${item.slug}`}
+              class:list={[linkClass, "text-neutral-800 dark:text-neutral-200"]}
+            >
+              {item.text}
+            </a>
+            {item.children.length > 0 && (
+              <ol class="mt-2 mb-1 ml-1 space-y-1.5 border-l border-neutral-200 dark:border-neutral-800 pl-4">
+                {item.children.map((child) => (
+                  <li>
+                    <a
+                      href={`#${child.slug}`}
+                      class:list={[linkClass, "text-neutral-500 dark:text-neutral-400"]}
+                    >
+                      {child.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+</details>

@@ -18,7 +18,7 @@ const hoverStyle = "group-hover:scale-105";
 ---
 
 {image && (
-	<div class="block w-full object-cover overflow-hidden rounded-xl" class:list={[coverSize]}>
+	<div class="block w-full object-cover overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800" class:list={[coverSize]}>
 		<Picture
 			src={image}
 			formats={["avif", "webp", "jpg"]}
