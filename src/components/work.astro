@@ -1,0 +1,137 @@
+---
+import Hiring from "./hiring.astro";
+import Project from "./project.astro";
+import SectionHeader from "./section-header.astro";
+import Separator from "./separator.astro";
+import WorkItem from "./work-item.astro";
+
+// Placeholder photos from Unsplash until real covers exist.
+const unsplash = (id: string) =>
+	`https://images.unsplash.com/photo-${id}?w=1600&q=80&auto=format&fit=crop`;
+
+// Small square thumbnails for the earlier-work rows.
+const thumb = (id: string) =>
+	`https://images.unsplash.com/photo-${id}?w=160&h=160&q=80&auto=format&fit=crop`;
+
+// Featured case studies (web/portfolio-redesign/02-work-page.md). One per row.
+const featured = [
+	{
+		name: "Aurasell AI: the sales-engagement frontend, from first commit to launch",
+		description:
+			"50+ customers at GA. AI emails start appearing in 3-4s instead of after a 20-40s blank wait.",
+		image: "/assets/project/aurasell/ai-sequencer.webp",
+		href: "/work/aurasell-ai",
+	},
+	{
+		name: "HighLevel: splitting a Vue app into micro-frontends",
+		description:
+			"Deployments 4x faster, with stable page loads through 5x growth in sub-accounts.",
+		image: "/assets/project/hl-phone-integration-mf/cover.jpeg",
+		href: "/work/highlevel-microfrontends",
+	},
+];
+
+// Earlier work: all six rows from the redesign. Two per row.
+const earlier = [
+	{
+		company: "Attryb",
+		image: thumb("1561070791-2526d30994b5"),
+		title: "Design system built on design tokens, used across product lines",
+		result: "Visual inconsistencies down 70%, handoff time down 40%",
+	},
+	{
+		company: "Attryb",
+		image: thumb("1677442136019-21780ecad995"),
+		title: "GPT-3 product-page builder for Shopify merchants",
+		result: "Writing product pages went from days to minutes",
+	},
+	{
+		company: "Attryb",
+		image: thumb("1573164713988-8665fc963095"),
+		title: "WCAG accessibility built into the component architecture",
+		result: "Product UI accessible by default",
+	},
+	{
+		company: "Virtual Diamond Boutique",
+		image: thumb("1586717791821-3f44a563fa4c"),
+		title: "100+ component design system",
+		result: "Iteration cycles cut 60%",
+	},
+	{
+		company: "Orgzit",
+		image: thumb("1551434678-e076c223a692"),
+		title: "Rebuilt the onboarding flow to work in every browser",
+		result: "First-month drop-off down 34%",
+		href: "/work/orgzit-building-a-cloud-based-workflow-application-for-sme",
+	},
+	{
+		company: "Orgzit",
+		image: thumb("1522071820081-009f0129c71c"),
+		title: "Real-time collaboration features",
+		result: "Helped win the first 10 enterprise clients",
+	},
+];
+
+// Side projects. Three per row.
+const sideProjects = [
+	{
+		name: "rspack-mfe-platform",
+		description:
+			"An open-source micro-frontend platform: Rspack, Module Federation, Turborepo.",
+		image: unsplash("1555066931-4365d14bab8c"),
+		href: "/work/rspack-mfe-platform",
+	},
+	{
+		name: "personal-finance",
+		description:
+			"Finance app that runs entirely in the browser with no backend; data is an append-only log saved to a local file.",
+		image: unsplash("1554224155-6726b3ff858f"),
+		href: "https://personal-finance-phi-beryl.vercel.app",
+	},
+	{
+		name: "atc-task-scheduler",
+		description: "Ranks tasks using the Apparent Tardiness Cost scheduling rule.",
+		image: unsplash("1435527173128-983b87201f4d"),
+		href: "https://atc-task-scheduler.vercel.app",
+	},
+	{
+		name: "connect4-multiplayer",
+		description:
+			"Real-time multiplayer over WebSockets; the server is the source of truth.",
+		image: unsplash("1729856964184-4b6ef5e2c969"),
+		href: "https://github.com/thisisabhinay/connect4-multiplayer",
+	},
+];
+---
+
+<section id="work" class="w-full max-w-4xl mx-auto px-7 lg:px-0" style="scroll-margin-top: calc(var(--wip-h, 0px) + 6rem)">
+  <SectionHeader
+    heading="My Work"
+    subheading="Systems I owned as the first frontend hire at three startups, with the trade-offs behind them and what changed as a result."
+  />
+  <div class="grid grid-cols-1 gap-7">
+    {
+      featured.map((item) => (
+        <Project {...item} slug="" company="" coverSize="h-60 md:h-[32rem]" />
+      ))
+    }
+  </div>
+
+  <Separator text="Earlier work" />
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-10">
+    {earlier.map((item) => <WorkItem {...item} />)}
+  </div>
+
+  <Separator text="Side projects" />
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-7">
+    {
+      sideProjects.map((item) => (
+        <Project {...item} slug="" company="" coverSize="h-52 md:h-48" />
+      ))
+    }
+  </div>
+
+  <div class="mt-20">
+    <Hiring flush />
+  </div>
+</section>

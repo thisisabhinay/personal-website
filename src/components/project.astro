@@ -7,14 +7,28 @@ interface Props {
 	slug: string;
 	image?: string;
 	company: string;
-	hrefBase: string;
+	hrefBase?: string;
+	href?: string;
+	coverSize?: string;
 }
 
-const { name, description, slug, image, hrefBase } = Astro.props;
+const {
+	name,
+	description,
+	slug,
+	image,
+	hrefBase,
+	href,
+	coverSize = "h-48 md:h-36",
+} = Astro.props;
+const target = href ?? `${hrefBase}/${slug}`;
+const external = target.startsWith("http");
 ---
 
 <a
-  href={`${hrefBase}/${slug}`}
+  href={target}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener noreferrer" : undefined}
   class="relative flex flex-col w-full items-stretch group rounded-xl transition-all duration-700 ease-out"
 >
   <div class="w-full h-full rounded-xl flex flex-col gap-3">
@@ -23,7 +37,7 @@ const { name, description, slug, image, hrefBase } = Astro.props;
       alt={`${name} project thumbnail`}
       width="800"
       height="450"
-      coverSize="h-48 md:h-36"
+      coverSize={coverSize}
     />
     <div class="block w-full">
       <div

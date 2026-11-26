@@ -1,12 +1,32 @@
 ---
 import HeroSection from "../components/hero-section.astro";
-import Writings from "../components/writings.astro";
+import { links, siteTitle } from "../data/links";
 import Layout from "../layouts/main.astro";
+import Work from "../components/work.astro";
+
+const person = {
+	"@context": "https://schema.org",
+	"@type": "Person",
+	name: "Abhinay Thakur",
+	jobTitle: siteTitle,
+	url: Astro.site?.href,
+	address: {
+		"@type": "PostalAddress",
+		addressLocality: "Bengaluru",
+		addressCountry: "IN",
+	},
+	sameAs: [links.linkedin, links.github],
+	knowsAbout: ["React", "TypeScript", "Next.js", "Vue.js", "Micro-frontends"],
+};
 ---
 
-<Layout title="Abhinay" description="Senior Frontend Engineer passionate about crafting high-performance, user-friendly web applications with Vue, React, and modern web technologies.">
+<Layout
+  title={`Abhinay Thakur | ${siteTitle}`}
+  description="Senior frontend engineer. First frontend hire at three startups; led Aurasell AI's frontend from first commit to GA (50+ customers)."
+>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <div class="grid grid-cols-1 auto-rows-max gap-16 md:gap-20">
     <HeroSection />
-    <Writings />
+    <Work />
   </div>
 </Layout>

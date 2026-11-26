@@ -1,0 +1,43 @@
+---
+// Earlier-work entry for a 2-column grid: rounded-square thumbnail on the
+// left; company name, title and result on the right.
+interface Props {
+	image: string;
+	company: string;
+	title: string;
+	result: string;
+	href?: string;
+}
+
+const { image, company, title, result, href } = Astro.props;
+const Tag = href ? "a" : "div";
+---
+
+<Tag href={href} class="relative flex items-start gap-3 group">
+  <img
+    src={image}
+    alt=""
+    width="56"
+    height="56"
+    loading="lazy"
+    class="shrink-0 mt-5 object-cover w-14 h-14 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900"
+  />
+  <div>
+    <p
+      class="text-xs font-medium uppercase tracking-widest text-neutral-500 dark:text-neutral-400"
+    >
+      {company}
+    </p>
+    <h3
+      class="mt-1 text-lg font-bold leading-tight dark:text-neutral-100"
+      class:list={[href && "group-hover:underline"]}
+    >
+      {title}
+    </h3>
+    <p
+      class="mt-1 text-sm font-normal text-neutral-600 dark:text-neutral-400 leading-relaxed"
+    >
+      {result}
+    </p>
+  </div>
+</Tag>

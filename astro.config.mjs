@@ -6,6 +6,10 @@ import icon from "astro-icon";
 
 export default defineConfig({
 	site: "https://abhinaythakur.com",
+	image: {
+		// Placeholder thumbnails until real covers exist.
+		domains: ["images.unsplash.com"],
+	},
 	devToolbar: {
 		enabled: false,
 	},
