@@ -1,0 +1,290 @@
+---
+title: "Splitting HighLevel's Vue app into micro-frontends so teams could release on their own"
+description: "Phone, SMS and compliance features all shipped inside one large Vue app, so every team waited on a shared release. I orchestrated the split into independently deployed micro-frontends: deployments got 4x faster, the initial bundle shrank 32%, and page loads held steady through 5x growth in sub-accounts."
+publishDate: "2026-11-26T12:30:00.000Z"
+image: "/assets/project/hl-phone-integration-mf/cover.jpeg"
+company: "HighLevel"
+author: "Abhinay Thakur"
+tags: [vue, typescript, micro-frontends, performance, observability]
+role: "HighLevel · Senior Software Development Engineer (SDE 3) · Dec 2022 - May 2024"
+---
+import ArchDiagram from "../../components/arch-diagram.astro"
+import LightBoxImage from "../../components/light-box-image.astro"
+import Stack from "../../components/stack.astro"
+import Toc from "../../components/toc.astro"
+
+{/*
+  TODO before this goes live (from web/portfolio-redesign/case-studies/highlevel-microfrontends.md):
+  - Confidentiality: confirm every detail and screenshot below is safe to make public.
+  - My role: what exactly you owned (led the split? the shell plus N apps?) and team size.
+  - Diagram: how the host loaded each app (Module Federation, single-spa-style runtime, iframes?). Label the arrows.
+  - Decision 1: why product-area boundaries; how shared components and state worked.
+  - Decision 2: what moved out of the initial bundle.
+  - Decision 3: monitoring tool and what you alerted on.
+  - Result: how each number was measured; one thing you'd do differently.
+  - Related post: how you drew the micro-frontend boundaries.
+*/}
+
+
+<LightBoxImage src="/assets/project/hl-phone-integration-mf/cover.jpeg" alt="HighLevel Phone Integration micro-frontend" noBorder />
+
+<Toc headings={props.headings} />
+
+
+## At a glance
+
+| | |
+|---|---|
+| **Problem** | Agencies on HighLevel had to set up phone, SMS and compliance on their own, and all of those features shipped inside one large Vue app, so every team waited on a shared release. |
+| **My role** | I orchestrated the split into micro-frontends that let each team release independently. |
+| **Result** | Deployments 4x faster. The initial JavaScript bundle shrank 32%, first paint got 33% faster, and the time to fix incidents dropped 67%. |
+| **Stack** | Vue.js, TypeScript, micro-frontends, code splitting, Jenkins CI/CD, frontend monitoring |
+
+## The problem
+
+To send SMS or take calls from HighLevel, an agency used to sign up for a provider such as Twilio and wire it into the CRM by hand. That took real technical knowledge, and many agencies didn't have it. HighLevel answered with LC (Lead Connector) Phone, its own telephony provider, which needed a frontend for buying numbers, configuring them and managing them per client.
+
+Compliance made it harder. In the U.S., businesses sending SMS must register under A2P 10DLC, verify outgoing calls under SHAKEN/STIR and register caller names (CNAM). Get it wrong and numbers are blocked. Many customers found doing this on their own daunting.
+
+All of this lived in one large frontend, so one release covered phone, SMS, voicemail and compliance together. As sub-accounts grew 5x, page loads and release speed had to hold up.
+
+So the goal was for agencies and their clients to set up phone service without a manual process or local software, using either HighLevel's own telephony or a provider like Twilio, with compliance registration guided rather than left to them. On the engineering side, each feature team needed to ship on its own schedule, and pages had to stay fast in every supported browser as usage grew.
+
+## Architecture
+
+<ArchDiagram
+  label="HighLevel micro-frontend architecture"
+  caption="Four product areas, each deployed on its own and loaded by the HighLevel host app."
+  width={720}
+  height={360}
+  groups={[{ x: 10, y: 120, w: 700, h: 100, label: "Independently deployed micro-frontends" }]}
+  boxes={[
+    { x: 260, y: 20, w: 200, h: 50, title: "HighLevel host app", sub: "Vue.js" },
+    { x: 25, y: 140, w: 160, h: 60, title: "Phone Integration", sub: "agency setup, sub-accounts", accent: true },
+    { x: 197, y: 140, w: 160, h: 60, title: "LC Phone System", accent: true },
+    { x: 369, y: 140, w: 160, h: 60, title: "SMS & Voicemail", sub: "settings", accent: true },
+    { x: 541, y: 140, w: 155, h: 60, title: "Trust Center", sub: "compliance", accent: true },
+    { x: 60, y: 285, w: 220, h: 50, title: "Jenkins pipeline per app" },
+    { x: 440, y: 285, w: 220, h: 50, title: "Frontend monitoring", sub: "+ alerting" },
+  ]}
+  edges={[
+    { d: "M300 70 L105 138" },
+    { d: "M340 70 L277 138" },
+    { d: "M380 70 L449 138" },
+    { d: "M420 70 L618 138" },
+    { d: "M170 285 L170 222", label: "deploy", lx: 178, ly: 258 },
+    { d: "M550 222 L550 283", label: "errors / performance", lx: 558, ly: 258, dashed: true },
+  ]}
+/>
+
+## Key decisions
+
+### Drawing the boundaries by product area
+
+| | |
+|---|---|
+| **Decision** | Split the app along product areas (phone setup, LC Phone, SMS and voicemail, compliance). |
+| **Alternatives** | Splitting by technical layer, or keeping one app with lazy-loaded routes. |
+| **Cost** | Code shared across apps, and the work of keeping the UI consistent. Each app also had to fit into the host while staying independent, which we handled with an event system and carefully designed API interfaces. |
+
+{/* TODO decision 1 why: the constraint that decided product-area boundaries (e.g. each area had its own team and release schedule). */}
+
+### Code-splitting the initial bundle
+
+| | |
+|---|---|
+| **Decision** | Move code out of the initial bundle. |
+| **Result** | The bundle got 32% smaller and first paint (FCP) came 33% sooner. |
+
+{/* TODO decision 2: what exactly moved out of the initial bundle, the alternatives, and what it cost. */}
+
+### Monitoring each app on its own
+
+| | |
+|---|---|
+| **Decision** | Add frontend monitoring and alerting per app. |
+| **Why** | Once every app deployed separately, a broken release had to be traced to one app quickly. |
+| **Result** | The time to fix incidents (MTTR) fell 67%. |
+
+{/* TODO decision 3: the monitoring tool, what you alerted on, the alternatives, and what it cost. */}
+
+## Result
+
+Deployments became 4x faster, and page loads held steady while sub-accounts grew 5x. The initial bundle is 32% smaller, first paint is 33% faster, and incidents get fixed in a third of the time.
+
+Two things shaped the work more than I expected. Regular feedback sessions with agency owners and beta testers caught usability problems early, and working closely with legal and compliance experts kept Trust Center in line with current regulations.
+
+{/* TODO result: how each number was measured, and one thing you'd do differently. */}
+
+{/* TODO: ## Links goes here once there is a related post (e.g. how you drew the micro-frontend boundaries). */}
+
+## Appendix: the four micro-frontends
+
+Each product area became its own app, released on its own.
+
+Every telephony provider's API had its own quirks, so an integration layer absorbed them and the interface stayed the same whichever provider an agency used. Regulations also differ by country, so LC Phone got a compliance module that adapts to each region and walks users through its steps. For the heaviest registrations, Trust Center uses step-by-step wizards that explain each stage, so users get through compliance without feeling overwhelmed and understand why each step matters.
+
+### 1. Phone Integration: agency setup
+
+Where an agency connects telephony and manages it for its clients.
+
+#### Integration page
+
+With SaaS mode enabled, agencies can resell HighLevel's telephony to their clients with no local software. One page connects either HighLevel's native telephony or a third-party provider such as Twilio, with the whole setup in one place.
+
+<LightBoxImage src="/assets/project/hl-phone-integration-mf/ss1.png" alt="Phone Integration: the Lead Connector integration page (1 of 4)" />
+<LightBoxImage src="/assets/project/hl-phone-integration-mf/ss2.png" alt="Phone Integration: the Lead Connector integration page (2 of 4)" />
+<LightBoxImage src="/assets/project/hl-phone-integration-mf/ss3.png" alt="Phone Integration: the Lead Connector integration page (3 of 4)" />
+<LightBoxImage src="/assets/project/hl-phone-integration-mf/ss4.png" alt="Phone Integration: the Lead Connector integration page (4 of 4)" />
+
+#### Sub-accounts
+
+An agency creates a sub-account per client. Each one has its own configuration, data and resources, so the agency can tailor the platform per client, manage permissions and keep clients apart.
+
+<LightBoxImage src="/assets/project/hl-phone-integration-mf/ss5.png" alt="Phone Integration: managing sub-accounts (1 of 2)" />
+<LightBoxImage src="/assets/project/hl-phone-integration-mf/ss6.png" alt="Phone Integration: managing sub-accounts (2 of 2)" />
+
+#### Number migration
+
+Agencies move phone numbers between sub-accounts of a client's external provider, from HighLevel's agency to an external provider, or between sub-accounts inside HighLevel, with step-by-step instructions and safeguards against accidental transfers.
+
+<LightBoxImage src="/assets/project/hl-phone-integration-mf/ss7.png" alt="Phone Integration: migrating phone numbers (1 of 3)" />
+<LightBoxImage src="/assets/project/hl-phone-integration-mf/ss8.png" alt="Phone Integration: migrating phone numbers (2 of 3)" />
+<LightBoxImage src="/assets/project/hl-phone-integration-mf/ss9.png" alt="Phone Integration: migrating phone numbers (3 of 3)" />
+
+### 2. LC Phone System
+
+HighLevel's built-in telephony: buy and manage numbers, verify caller IDs and track calls, without a separate provider account.
+
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/cover.jpeg" alt="LC Phone System micro-frontend" noBorder />
+
+#### Managing phone numbers
+
+Buy, configure and maintain local, mobile and toll-free numbers for supported countries, inside HighLevel.
+
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss1.png" alt="LC Phone: managing phone numbers (1 of 3)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss2.png" alt="LC Phone: managing phone numbers (2 of 3)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss3.png" alt="LC Phone: managing phone numbers (3 of 3)" />
+
+#### Buying a number, with Stripe
+
+Browse available numbers, pick one and pay through Stripe without leaving HighLevel. In countries with regulatory requirements, the flow collects the address and compliance documents it needs.
+
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss4.png" alt="LC Phone: buying a number (1 of 3)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss5.png" alt="LC Phone: buying a number (2 of 3)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss6.png" alt="LC Phone: buying a number (3 of 3)" />
+
+#### Verified caller IDs
+
+Clients can show their own phone number as the caller ID, so recipients see a familiar number and answer more often.
+
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss7.png" alt="LC Phone: verified caller IDs (1 of 5)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss8.png" alt="LC Phone: verified caller IDs (2 of 5)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss9.png" alt="LC Phone: verified caller IDs (3 of 5)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss10.png" alt="LC Phone: verified caller IDs (4 of 5)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss11.png" alt="LC Phone: verified caller IDs (5 of 5)" />
+
+#### Number pools
+
+Number pools assign specific numbers to leads on chosen landing pages or websites, so each call can be traced to the paid campaign that produced it. Other tools call these "call tracking codes".
+
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss12.png" alt="LC Phone: adding a number pool (1 of 6)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss13.png" alt="LC Phone: adding a number pool (2 of 6)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss14.png" alt="LC Phone: adding a number pool (3 of 6)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss15.png" alt="LC Phone: adding a number pool (4 of 6)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss16.png" alt="LC Phone: adding a number pool (5 of 6)" />
+<LightBoxImage src="/assets/project/hl-lc-phone-mf/ss17.png" alt="LC Phone: adding a number pool (6 of 6)" />
+
+### 3. SMS & Voicemail settings
+
+One place for every SMS and voicemail setting.
+
+<LightBoxImage src="/assets/project/hl-advanced-settings-mf/cover.jpeg" alt="SMS and Voicemail settings micro-frontend" noBorder />
+
+#### SMS provider
+
+One-click setup for LC, HighLevel's built-in SMS provider, so users can start messaging straight away. External SMS providers are still supported.
+
+<LightBoxImage src="/assets/project/hl-advanced-settings-mf/ss1.png" alt="SMS & Voicemail: SMS provider settings" />
+
+#### Voicemail and missed calls
+
+Upload a custom voicemail greeting per phone number or one for the whole business. Missed Call Text Back previews and automatically sends a text to callers who didn't get through.
+
+<LightBoxImage src="/assets/project/hl-advanced-settings-mf/ss2.png" alt="SMS & Voicemail: voicemail and missed-call settings (1 of 2)" />
+<LightBoxImage src="/assets/project/hl-advanced-settings-mf/ss3.png" alt="SMS & Voicemail: voicemail and missed-call settings (2 of 2)" />
+
+#### SMS compliance
+
+Number validation checks that a mobile number is valid before sending, which cuts undelivered messages and protects sender reputation. Every message carries opt-out instructions such as "Reply STOP to unsubscribe", and sender info identifies the business in each message.
+
+<LightBoxImage src="/assets/project/hl-advanced-settings-mf/ss4.png" alt="SMS & Voicemail: SMS compliance settings (1 of 3)" />
+<LightBoxImage src="/assets/project/hl-advanced-settings-mf/ss5.png" alt="SMS & Voicemail: SMS compliance settings (2 of 3)" />
+<LightBoxImage src="/assets/project/hl-advanced-settings-mf/ss6.png" alt="SMS & Voicemail: SMS compliance settings (3 of 3)" />
+
+#### Messaging limits
+
+Each sub-account has a cap on SMS sent in 24 hours. If a sub-account's opt-out rate goes above a threshold (around 2%), it's locked from sending for 24 hours.
+
+<LightBoxImage src="/assets/project/hl-advanced-settings-mf/ss7.png" alt="SMS & Voicemail: messaging limits (1 of 2)" />
+<LightBoxImage src="/assets/project/hl-advanced-settings-mf/ss8.png" alt="SMS & Voicemail: messaging limits (2 of 2)" />
+
+### 4. Trust Center: compliance
+
+Guided registration for U.S. SMS and voice rules, so customers can comply without managing their own Twilio account.
+
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/cover.jpeg" alt="Trust Center micro-frontend" noBorder />
+
+#### A2P 10DLC brand and campaign registration
+
+Businesses register their brand and campaigns so they can send SMS from 10-digit long code numbers (local or national) to U.S. recipients.
+
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss1.png" alt="Trust Center: A2P 10DLC brand and campaign registration (1 of 5)" />
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss2.png" alt="Trust Center: A2P 10DLC brand and campaign registration (2 of 5)" />
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss3.png" alt="Trust Center: A2P 10DLC brand and campaign registration (3 of 5)" />
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss4.png" alt="Trust Center: A2P 10DLC brand and campaign registration (4 of 5)" />
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss5.png" alt="Trust Center: A2P 10DLC brand and campaign registration (5 of 5)" />
+
+#### SHAKEN/STIR
+
+Verifies that the business is the one placing the call, which cuts spam flags and makes recipients more likely to answer.
+
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss6.png" alt="Trust Center: SHAKEN/STIR registration" />
+
+#### CNAM
+
+Registers the caller ID name, so the business name shows correctly on outbound calls.
+
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss7.png" alt="Trust Center: CNAM registration" />
+
+#### A2P messaging registration
+
+Automated business-to-person messages must be registered, or carriers block them as spam. This flow walks the business through that registration.
+
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss8.png" alt="Trust Center: A2P messaging registration (1 of 7)" />
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss9.png" alt="Trust Center: A2P messaging registration (2 of 7)" />
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss10.png" alt="Trust Center: A2P messaging registration (3 of 7)" />
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss11.png" alt="Trust Center: A2P messaging registration (4 of 7)" />
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss12.png" alt="Trust Center: A2P messaging registration (5 of 7)" />
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss13.png" alt="Trust Center: A2P messaging registration (6 of 7)" />
+<LightBoxImage src="/assets/project/hl-trust-centre-mf/ss14.png" alt="Trust Center: A2P messaging registration (7 of 7)" />
+
+<Stack
+  heading="Technology Stack"
+  list={[
+    {name: "vue", title: "Vue3"},
+    {name: "ts", title: "Typescript"},
+    {name: "pinia", title: "Pinia"},
+    {name: "tailwind", title: "Tailwind CSS"},
+    {name: "webpack", title: "Webpack"},
+    {name: "jest", title: "Jest"},
+    {name: "nestjs", title: "Nest.js"},
+    {name: "mongodb", title: "Mongo DB"},
+    {name: "firebase", title: "Firebase"},
+    {name: "gcp", title: "Google cloud"},
+    {name: "kubernetes", title: "Kubernetes"},
+    {name: "jenkins", title: "Jenkins CI/CD"},
+    {name: "github", title: "GitHub"},
+    {name: "postman", title: "Postman"},
+  ]}
+/>

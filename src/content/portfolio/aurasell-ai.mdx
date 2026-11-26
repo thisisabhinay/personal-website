@@ -1,0 +1,122 @@
+---
+title: "Building the sales-engagement frontend of an AI sales platform, from first commit to launch"
+description: "As the first frontend engineer on Aurasell's AI sales platform, I took its sales-engagement frontend from pre-launch to GA with 50+ customers. AI emails now start appearing in 3-4 seconds instead of after a 20-40 second blank wait, and pages with large tables load 75% faster."
+publishDate: "2026-11-26T13:00:00.000Z"
+company: "Aurasell AI"
+author: "Abhinay Thakur"
+tags: [nextjs, react, typescript, sse, reactflow, indexeddb]
+role: "Aurasell AI · Founding Frontend Engineer · Feb 2025 - Aug 2026"
+image: "/assets/project/aurasell/ai-sequencer-og.jpg"
+---
+import ArchDiagram from "../../components/arch-diagram.astro"
+import LightBoxImage from "../../components/light-box-image.astro"
+import Toc from "../../components/toc.astro"
+
+{/*
+  TODO before this goes live (from web/portfolio-redesign/case-studies/aurasell-ai.md):
+  - Confidentiality: confirm every detail below is safe to make public.
+  - Links: public product page or a short screen recording, if allowed.
+  - Related post: write one on the SSE + polling fallback.
+  - At a glance: the Problem line (one sentence on what Aurasell sells and who uses this layer).
+  - The problem: what existed before you joined, and 2-3 success criteria. The section is left out until then.
+  - Decision 1 cost: how you avoided showing the result twice and stopped polling once the stream won.
+  - Decision 2 cost: did you lose shareable links to a filtered view? How did you handle it?
+  - Decision 3 cost: how and when local edits synced to the backend.
+  - Result: how the 3-4s and 75% numbers were measured; one thing you'd do differently.
+  - Diagram: check it against what you actually built.
+*/}
+
+
+<LightBoxImage src="/assets/project/aurasell/ai-sequencer.webp" alt="Aurasell AI sequence builder: prompt to build a multi-channel sequence, with templates below" noBorder />
+
+<Toc headings={props.headings} />
+
+## At a glance
+
+| | |
+|---|---|
+| **Problem** | Aurasell, an AI-native go-to-market platform, needed its sales-engagement layer built before launch. |
+| **My role** | First frontend engineer. I owned the sales-engagement frontend from pre-launch to GA, working with the Go backend and design teams, across 370+ PRs. |
+| **Result** | 50+ customers at GA. The AI email composer runs on 16+ screens, with the first words appearing in 3-4s. |
+| **Stack** | Next.js, React, TypeScript, SSE, ReactFlow, IndexedDB |
+
+{/* TODO: ## The problem goes here: what existed before, why it mattered, and 2-3 success criteria. */}
+
+## Architecture
+
+<ArchDiagram
+  label="Aurasell sales-engagement frontend architecture"
+  caption="The Next.js app (dashed outline) is the part I owned. The composer streams AI output over SSE, with a polling request running alongside it."
+  width={720}
+  height={370}
+  groups={[{ x: 10, y: 30, w: 400, h: 330, label: "Next.js app (my ownership)" }]}
+  boxes={[
+    { x: 30, y: 45, w: 220, h: 50, title: "AI email composer", sub: "TipTap editor, shared module", accent: true },
+    { x: 30, y: 120, w: 220, h: 50, title: "Sequence builder", sub: "ReactFlow canvas", accent: true },
+    { x: 270, y: 120, w: 125, h: 50, title: "IndexedDB", sub: "local-first", accent: true },
+    { x: 30, y: 195, w: 220, h: 50, title: "File-upload manager", sub: "typed state machine", accent: true },
+    { x: 30, y: 270, w: 220, h: 50, title: "Data tables", sub: "TanStack Query", accent: true },
+    { x: 525, y: 40, w: 170, h: 50, title: "Gmail / Outlook", sub: "OAuth 2.0" },
+    { x: 525, y: 165, w: 170, h: 50, title: "Go backend" },
+    { x: 525, y: 290, w: 170, h: 50, title: "LLM service" },
+  ]}
+  edges={[
+    { d: "M250 62 L523 62", label: "send", lx: 470, ly: 55 },
+    { d: "M250 82 L470 82 L470 182 L523 182", label: "SSE + polling fallback", lx: 262, ly: 102 },
+    { d: "M252 145 L268 145", both: true },
+    { d: "M395 150 L523 198", label: "sync", lx: 440, ly: 158, dashed: true },
+    { d: "M250 295 L495 295 L495 207 L523 207" },
+    { d: "M610 215 L610 288" },
+  ]}
+/>
+
+## Key decisions
+
+### Streaming AI output, with a polling fallback alongside it
+
+<LightBoxImage src="/assets/project/aurasell/prospecting.jpg" alt="The AI email composer open on a Send Auto Email step of a sequence, with AI Engagement Agent suggestions beside the draft" noBorder>
+  The AI email composer inside a sequence step. Suggestions from the AI Engagement Agent sit beside the draft.
+</LightBoxImage>
+
+| | |
+|---|---|
+| **Decision** | Stream tokens to the composer over server-sent events, and run a polling request in parallel so the user still gets the result if the stream never arrives. |
+| **Alternatives** | Waiting for the full response (20-40 seconds of blank screen), or SSE on its own. |
+| **Why** | Some customers sit behind corporate proxies that inspect SSL and silently buffer or drop event streams. With SSE alone, the AI looked broken for exactly those enterprise users. |
+| **Cost** | Two code paths to keep consistent, and some extra requests. In return, the first words show up in 3-4 seconds, and the fallback protects four AI features: email, LinkedIn, call prep and chat. |
+
+{/* TODO decision 1 cost: how you avoided showing the result twice and stopped polling once the stream won. */}
+
+### Keeping table state out of the URL, and dropping iframes
+
+| | |
+|---|---|
+| **Decision** | Hold table filters, sorting and paging in client state instead of the URL query, and render the views directly instead of embedding them in iframes. |
+| **Alternatives** | Keeping URL-driven state, which can be shared as a link but re-renders every table on each change. |
+| **Why** | Routes carried several large tables, so changing one table re-rendered all of them, and the iframes doubled the loading cost. |
+| **Result** | Page load time down 75%. |
+
+{/* TODO decision 2 cost: did you lose shareable links to a filtered view? How did you handle it? */}
+
+### A local-first sequence builder
+
+| | |
+|---|---|
+| **Decision** | Keep the sequence graph in IndexedDB and edit it on a ReactFlow canvas, with no server round trip per change. |
+| **Alternatives** | Saving every edit to the server. |
+| **Why** | Reps edit long, multi-step sequences, and a network call on every node move felt slow. |
+| **Cost** | Syncing and conflict resolution become the frontend's problem. |
+
+{/* TODO decision 3 cost: how and when local edits synced to the backend. */}
+
+## Result
+
+- 50+ customers at GA.
+- AI emails start appearing in 3-4 seconds instead of after a 20-40 second wait.
+- Page load time down 75% on routes with large tables.
+- Two shared platform modules: a TipTap editor (a 2,500+ line refactor, now used on 51 screens) and a file-upload manager written as a typed state machine, used in 14 areas.
+- LinkedIn outreach turned from a manual "do this on LinkedIn" task into a tracked channel for messages, InMail and connection requests, with rate limits tied to each rep's plan to protect their accounts.
+
+{/* TODO result: how the 3-4s and 75% numbers were measured, and one thing you'd do differently. */}
+
+{/* TODO: ## Links goes here once there is a product page, screen recording or related post (e.g. one on the SSE + polling fallback). */}

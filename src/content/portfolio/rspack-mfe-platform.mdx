@@ -1,0 +1,50 @@
+---
+title: "rspack-mfe-platform: an open-source micro-frontend platform"
+description: "An open-source platform that shows how separate teams can ship parts of one frontend independently, with shared state and no duplicated dependencies. Built with Rspack, Module Federation, Turborepo and TypeScript, as the public counterpart to my micro-frontend work at HighLevel."
+publishDate: "2026-11-26T12:00:00.000Z"
+company: "Personal project"
+author: "Abhinay Thakur"
+tags: [rspack, module-federation, turborepo, typescript]
+role: "Personal project · open source (MIT)"
+image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1600&q=80&auto=format&fit=crop"
+---
+import LightBoxImage from "../../components/light-box-image.astro"
+import Toc from "../../components/toc.astro"
+
+{/*
+  TODO in the repo (from the GitHub score):
+  1. Live demo: deploy the host and remote apps; put the URL on the repo website field and in the README.
+  2. Tests: at least one per app, plus one that the host loads a remote and shares state.
+  3. CI: GitHub Actions running lint, type-check and tests on every PR and on main, with a README badge.
+  4. A "Why" section in the README that reuses the decisions below.
+  Then fill in: result (a measurable fact), architecture diagram, why Rspack over webpack
+  (with measured build times), how state is shared across apps and its cost,
+  why a Turborepo monorepo.
+*/}
+
+
+{/* Placeholder cover from Unsplash until a real one exists; same photo as the landing-page card. */}
+<LightBoxImage src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1600&q=80&auto=format&fit=crop" alt="rspack-mfe-platform: cover" noBorder />
+
+<Toc headings={props.headings} />
+
+## At a glance
+
+| | |
+|---|---|
+| **Problem** | Show, in public code, how separate teams can ship parts of one frontend independently, with shared state and no duplicated dependencies. It's the part my production work can't show. |
+| **My role** | Sole author. |
+| **Stack** | Rspack, Module Federation, Turborepo, TypeScript |
+
+{/* TODO at a glance: a **Result:** line with a measurable fact (e.g. N apps deploy independently; host loads in X ms). */}
+
+{/* TODO: ## The problem, ## Architecture (host, remotes, shared dependencies, where shared state lives),
+    ## Key decisions (Rspack over webpack with measured build times; how state is shared and its cost;
+    a Turborepo monorepo over separate repos) and ## Result go here, in that order. */}
+
+## Links
+
+- [Repo](https://github.com/thisisabhinay/rspack-mfe-platform)
+- [HighLevel case study](/work/highlevel-microfrontends): the same boundary and deploy ideas I used in production, in code you can read.
+
+{/* TODO links: add the live demo once it's deployed. */}
