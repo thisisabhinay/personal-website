@@ -4,15 +4,19 @@
 		"url": "/"
 	},
 	{
-		"name": "Blog",
-		"url": "/blog"
-	},
-	{
-		"name": "Work",
-		"url": "/work"
-	},
-	{
-		"name": "About",
+		"name": "Experience",
 		"url": "/about"
+	},
+	{
+		"name": "Resume",
+		"url": "/resume.pdf"
+	},
+	{
+		"name": "Contact",
+		"url": "mailto:hello@example.com"
+	},
+	{
+		"name": "Blog",
+		"url": "https://abhinayyy.com"
 	}
 ]

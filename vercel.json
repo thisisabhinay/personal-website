@@ -1,10 +1,53 @@
 {
+	"redirects": [
+		{
+			"source": "/sitemap.xml",
+			"destination": "/sitemap-index.xml",
+			"permanent": true
+		},
+		{
+			"source": "/blog/:path*",
+			"destination": "https://abhinayyy.com",
+			"permanent": true
+		},
+		{
+			"source": "/work",
+			"destination": "/#work",
+			"permanent": true
+		},
+		{
+			"source": "/work/highlevel-building-a-phone-integration-micro-frontend-empowering-agencies-with-seamless-telephony-management",
+			"destination": "/work/highlevel-microfrontends",
+			"permanent": true
+		},
+		{
+			"source": "/work/highlevel-lc-phone-microfrontend",
+			"destination": "/work/highlevel-microfrontends",
+			"permanent": true
+		},
+		{
+			"source": "/work/highlevel-sms-and-voicemail-management-system",
+			"destination": "/work/highlevel-microfrontends",
+			"permanent": true
+		},
+		{
+			"source": "/work/highlevel-trust-center-a-micro-frontend-solution-for-compliance-and-customer-engagement",
+			"destination": "/work/highlevel-microfrontends",
+			"permanent": true
+		}
+	],
 	"headers": [
 		{
 			"source": "/(.*)",
 			"headers": [
-				{ "key": "X-Frame-Options", "value": "DENY" },
-				{ "key": "X-Content-Type-Options", "value": "nosniff" },
+				{
+					"key": "X-Frame-Options",
+					"value": "DENY"
+				},
+				{
+					"key": "X-Content-Type-Options",
+					"value": "nosniff"
+				},
 				{
 					"key": "Referrer-Policy",
 					"value": "strict-origin-when-cross-origin"

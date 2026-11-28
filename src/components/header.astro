@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components";
 import Logo from "../components/logo.astro";
 import menus from "../data/menu.json";
 ---
@@ -60,12 +61,22 @@ import menus from "../data/menu.json";
         </div>
         {
           menus.map((menu) => {
+            const external = menu.url.startsWith("http");
             return (
               <a
                 href={menu.url}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
                 class="relative flex items-center w-full px-5 py-3 font-medium tracking-wide duration-200 ease-out sm:justify-center sm:py-0 sm:mb-0 md:w-auto hover:bg-neutral-50 dark:hover:bg-neutral-800 sm:hover:bg-transparent hover:text-neutral-900 dark:hover:text-white"
               >
                 {menu.name}
+                {external && (
+                  <Icon
+                    name="open-in-new"
+                    class="ml-1 size-3.5 shrink-0"
+                    aria-label="(opens in a new tab)"
+                  />
+                )}
               </a>
             )
           })

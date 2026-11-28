@@ -92,7 +92,12 @@ function stickyHeaderFunctionality() {
 function applyMenuItemClasses() {
 	const menuItems = navMenu.querySelectorAll("a");
 	for (const item of menuItems) {
-		if (item.pathname === window.location.pathname) {
+		// Same site and same path; an external link like https://abhinayyy.com
+		// also has pathname "/" and would otherwise match the home page.
+		if (
+			item.origin === window.location.origin &&
+			item.pathname === window.location.pathname
+		) {
 			item.classList.add("text-neutral-900", "dark:text-white");
 		}
 	}
