@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Reserve the scrollbar's width on every page, so short pages (like 404)
+   don't shift the centered layout sideways. */
+html {
+  scrollbar-gutter: stable;
+}
+
 [data-comp="sun-icon"] {
   transform: translate3d(0, 0px, 0);
 }
