@@ -109,7 +109,7 @@ const sideProjects = [
     heading="My Work"
     subheading="Systems I owned as the first frontend hire at three startups, with the trade-offs behind them and what changed as a result."
   />
-  <div class="grid grid-cols-1 gap-7">
+  <div class="grid grid-cols-1 gap-16">
     {
       featured.map((item) => (
         <Project {...item} slug="" company="" coverSize="h-60 md:h-[32rem]" />
@@ -123,7 +123,7 @@ const sideProjects = [
   </div>
 
   <Separator text="Side projects" />
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-7">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-7 gap-y-10">
     {
       sideProjects.map((item) => (
         <Project {...item} slug="" company="" coverSize="h-52 md:h-48" />
