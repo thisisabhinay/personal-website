@@ -10,7 +10,6 @@ const socials = [
 	{ label: "LinkedIn", href: links.linkedin, icon: "linkedin", external: true },
 	{ label: "GitHub", href: links.github, icon: "github", external: true },
 	{ label: "X", href: links.x, icon: "x", external: true },
-	{ label: "Resume", href: links.resume, icon: "resume", external: false },
 ];
 ---
 
@@ -27,7 +26,7 @@ const socials = [
       &copy; {currentYear} Abhinay Thakur. All rights are reserved.
     </p>
     <div
-      class="flex items-center justify-center mt-4 gap-5 sm:ml-auto sm:mt-0 sm:justify-start"
+      class="flex items-center justify-center mt-4 gap-2 sm:ml-auto sm:mt-0 sm:justify-start"
     >
       {
         socials.map(({ label, href, icon, external }) => (
@@ -36,10 +35,10 @@ const socials = [
             target={external ? "_blank" : undefined}
             rel={external ? "noopener noreferrer" : undefined}
             title={label}
-            class="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+            class="flex items-center justify-center size-10 rounded-full border border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 transition-colors hover:text-neutral-900 hover:border-neutral-400 dark:hover:text-white dark:hover:border-neutral-600"
           >
             <span class="sr-only">{label}</span>
-            <Icon name={icon} class="text-3xl" />
+            <Icon name={icon} class="size-[22px]" />
           </a>
         ))
       }
