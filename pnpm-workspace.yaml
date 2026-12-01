@@ -1,2 +1,10 @@
+packages:
+  - "."
+
+allowBuilds:
+  '@biomejs/biome': true
+  esbuild: true
+  sharp: true
+
 overrides:
   undici: 6.21.1
